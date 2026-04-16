@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>DIO OFFICIAL · PROJECK APP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            background: #0a0a0f;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* BACKGROUND DINAMIS - GANTI URL DI SINI */
+        .dynamic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            z-index: 0;
+        }
+
+        /* OVERLAY HITAM PUDAR PREMIUM */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 20%, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.92));
+            backdrop-filter: blur(3px);
+            z-index: 1;
+        }
+
+        /* GRAIN TEXTURE */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(rgba(255, 255, 245, 0.03) 1px, transparent 1px);
+            background-size: 36px 36px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 3;
+            min-height: 100vh;
+            padding: 1.5rem 1.2rem 2.5rem 1.2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* HEADER PREMIUM */
+        .brand {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .brand h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f5e6ff, #ffbfd7, #c8b3ff, #ff9acb);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            text-shadow: 0 0 30px rgba(255, 154, 203, 0.3);
+        }
+        .brand p {
+            color: #ddd0ff;
+            font-size: 0.9rem;
+            margin-top: 6px;
+            opacity: 0.9;
+        }
+
+        /* TABS */
+        .tabs-nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .tab-btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            background: rgba(30, 25, 55, 0.7);
+            backdrop-filter: blur(10px);
+            color: #e0d4ff;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-size: 1rem;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #ff9acb, #c084fc);
+            color: #1a102f;
+            box-shadow: 0 0 20px rgba(255, 154, 203, 0.5);
+        }
+        .tab-btn:hover:not(.active) {
+            background: #4a3d7a;
+            transform: translateY(-2px);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeInUp 0.45s ease;
+        }
+        .tab-content.active-tab {
+            display: block;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== MUSIC PLAYER PREMIUM ========== */
+        .music-card {
+            background: rgba(18, 15, 32, 0.75);
+            backdrop-filter: blur(24px);
+            border-radius: 40px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 0.5px solid rgba(255, 200, 230, 0.25);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+        .player-header h2 {
+            color: #f0e6ff;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-wrapper {
+            display: flex;
+            gap: 10px;
+            background: #2a2446;
+            border-radius: 60px;
+            padding: 0.2rem 0.2rem 0.2rem 1.2rem;
+        }
+        .search-wrapper input {
+            background: transparent;
+            border: none;
+            padding: 0.6rem 0;
+            color: white;
+            outline: none;
+            width: 200px;
+        }
+        .search-wrapper button {
+            background: #ff9acb;
+            border: none;
+            border-radius: 50px;
+            padding: 0.4rem 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* NOW PLAYING */
+        .now-playing-area {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.5), rgba(30, 25, 55, 0.5));
+            border-radius: 32px;
+            padding: 1.5rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1.8rem;
+            flex-wrap: wrap;
+        }
+        .artwork {
+            width: 90px;
+            height: 90px;
+            border-radius: 24px;
+            background: linear-gradient(145deg, #ff9acb, #c084fc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.4);
+        }
+        .np-info {
+            flex: 2;
+        }
+        .np-label {
+            font-size: 0.7rem;
+            color: #ffb8dc;
+            letter-spacing: 2px;
+        }
+        .np-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: white;
+            margin: 6px 0;
+        }
+        .np-artist {
+            font-size: 0.9rem;
+            color: #cfc2ff;
+        }
+
+        /* KONTROL MUSIK */
+        .music-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.2rem;
+        }
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+        .ctrl-btn:hover {
+            background: #ff9acb;
+            color: #1a102f;
+            transform: scale(1.05);
+        }
+        .progress-wrapper {
+            flex: 3;
+            min-width: 200px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #4a3b7a;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff9acb, #c084fc);
+            border-radius: 10px;
+        }
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 0.7rem;
+            color: #bba9f0;
+        }
+        .volume-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .volume-slider {
+            width: 90px;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #4a3b7a;
+            border-radius: 5px;
+        }
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #ff9acb;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* PLAYLIST */
+        .playlist-scroll {
+            max-height: 280px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+        .track-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(28, 24, 48, 0.6);
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 8px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .track-item.active {
+            background: linear-gradient(95deg, #ff9acb33, #c084fc33);
+            border-left: 4px solid #ffa5d0;
+        }
+        .track-item:hover {
+            background: #4a3b7a;
+            transform: translateX(6px);
+        }
+        .track-name {
+            font-weight: 600;
+            color: #f5edff;
+        }
+        .track-art {
+            font-size: 0.7rem;
+            color: #cbbaf5;
+        }
+
+        /* VIDEO SECTION */
+        .video-card {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 32px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(4px);
+        }
+        .video-label {
+            padding: 0.8rem 1.5rem 0;
+            color: #e0ceff;
+            font-size: 0.8rem;
+        }
+        .video-16x9 {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            background: #000;
+        }
+        .video-16x9 video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* GALERI FOTO HD */
+        .gallery-card {
+            background: rgba(10, 8, 25, 0.6);
+            border-radius: 32px;
+            padding: 1.5rem;
+            backdrop-filter: blur(12px);
+        }
+        .gallery-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .gallery-header h3 {
+            color: #f3e9ff;
+            border-left: 4px solid #ffa5cf;
+            padding-left: 15px;
+        }
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .photo-item {
+            background: rgba(28, 23, 50, 0.7);
+            border-radius: 28px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .photo-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 35px rgba(0,0,0,0.5);
+        }
+        .photo-img {
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+        }
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        .photo-item:hover img {
+            transform: scale(1.03);
+        }
+        .photo-caption {
+            padding: 0.7rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #e6d9ff;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            padding-top: 1.2rem;
+            border-top: 0.5px dashed rgba(255, 200, 230, 0.2);
+            font-size: 0.7rem;
+            color: #b8a5e0;
+        }
+
+        /* MODAL FOTO */
+        .modal-photo {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.97);
+            backdrop-filter: blur(24px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-photo.show {
+            display: flex;
+        }
+        .modal-img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 28px;
+            object-fit: contain;
+            border: 2px solid rgba(255, 200, 230, 0.3);
+        }
+        .close-modal {
+            position: absolute;
+            top: 28px;
+            right: 32px;
+            font-size: 2.5rem;
+            color: #ffcae5;
+            cursor: pointer;
+            background: rgba(0,0,0,0.6);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* TOAST NOTIF */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #1a153a, #0f0c25);
+            backdrop-filter: blur(20px);
+            color: #ffd5ea;
+            padding: 12px 28px;
+            border-radius: 60px;
+            z-index: 3000;
+            border: 1px solid #ff9acb;
+            animation: toastFade 2s ease forwards;
+            pointer-events: none;
+        }
+        @keyframes toastFade {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(20px); visibility: hidden; }
+        }
+
+        @media (max-width: 750px) {
+            .now-playing-area { flex-direction: column; text-align: center; }
+            .music-controls { justify-content: center; }
+            .photo-grid { gap: 1rem; }
+            .brand h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="dynamic-bg"></div>
+<div class="overlay"></div>
+<div class="grain"></div>
+
+<div class="app-container">
+    <div class="container">
+        <div class="brand">
+            <h1>✦ DIO OFFICIAL ✦</h1>
+            <p>DASHBOARD & BUG WHATSAPP</p>
+        </div>
+
+        <div class="tabs-nav">
+            <button class="tab-btn active" data-tab="tab1">🏠 DAHBOARD</button>
+            <button class="tab-btn" data-tab="tab2">💣 BUG WHATSAPP</button>
+        </div>
+
+        <!-- TAB 1 -->
+        <div id="tab1" class="tab-content active-tab">
+            <!-- MUSIC PLAYER -->
+            <div class="music-card">
+                <div class="player-header">
+                    <h2><span>🎧</span> Music</h2>
+                    <div class="search-wrapper">
+                        <input type="text" id="searchInput" placeholder="Cari lagu...">
+                        <button id="searchBtn">🔍</button>
+                    </div>
+                </div>
+
+                <div class="now-playing-area">
+                    <div class="artwork" id="artworkEmoji">🎵</div>
+                    <div class="np-info">
+                        <div class="np-label">Lagu biar ga gabut</div>
+                        <div class="np-title" id="nowTitle">Tarot</div>
+                        <div class="np-artist" id="nowArtist">Hindia</div>
+                    </div>
+                </div>
+
+                <div class="music-controls">
+                    <button class="ctrl-btn" id="prevBtn">⏮</button>
+                    <button class="ctrl-btn" id="playPauseBtn">▶</button>
+                    <button class="ctrl-btn" id="nextBtn">⏭</button>
+                    <div class="progress-wrapper">
+                        <div class="progress-bar" id="progressBar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="time-info">
+                            <span id="currentTime">0:00</span>
+                            <span id="durationTime">0:00</span>
+                        </div>
+                    </div>
+                    <div class="volume-wrap">
+                        <span>🔊</span>
+                        <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.01" value="0.7">
+                    </div>
+                </div>
+
+                <div class="playlist-scroll" id="playlistContainer"></div>
+            </div>
+
+            <!-- VIDEO 16:9 -->
+            <div class="video-card">
+                <div class="video-label"></div>
+                <div class="video-16x9">
+                    <video id="mainVideo" autoplay muted loop preload="metadata"="metadata">
+                        <source src="" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+
+            <!-- GALERI 4 FOTO HD -->
+            <div class="gallery-card">
+                <div class="gallery-header">
+                    <h3>📸 FOTO PARA ADMIN</h3>
+                </div>
+                <div class="photo-grid" id="photoGrid"></div>
+                <p style="font-size:0.65rem; text-align:center; margin-top:15px; color:#bba9f0;">*klik foto untuk memperbesar</p>
+            </div>
+        </div>
+
+        <!-- TAB 2: BUG PANEL DEMO -->
+        <div id="tab2" class="tab-content">
+            <div style="background: rgba(18, 15, 32, 0.88); backdrop-filter: blur(24px); border-radius: 44px; padding: 2rem; max-width: 550px; margin: 0 auto; border: 0.5px solid rgba(255,100,150,0.4);">
+                <div style="text-align: center; margin-bottom: 1.8rem;">
+                    <h2 style="color: #ff88b6; font-size: 1.8rem;">DIO CRASER</h2>
+                    <p style="color: #ffb7d0;"></p>
+                </div>
+                <div style="margin-bottom: 1.3rem;">
+                    <label style="color: #cdb9ff; font-size: 0.8rem;">NOMOR TARGET</label>
+                    <input type="text" id="targetNumber" value="+62" style="width:100%; background:#0f0c1f; border:1px solid #5e4a8a; padding:12px; border-radius:40px; color:white; margin-top:5px;">
+                </div>
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="color: #cdb9ff; font-size: 0.8rem;">MENU BUG</label>
+                    <select id="bugSelect" style="width:100%; background:#0f0c1f; border:1px solid #5e4a8a; padding:12px; border-radius:40px; color:white; margin-top:5px;">
+                        <option>DELAY INVIS HARD [ BY DIO ]</option>
+                        <option>BLANK CLIK [ BY DIO ]</option>
+                        <option>SPAM CALL [ BY DIO ]</option>
+                    </select>
+                </div>
+                <button id="sendBugBtn" style="width:100%; background:linear-gradient(95deg,#ff3366,#ff6699); border:none; padding:14px; border-radius:60px; font-weight:bold; color:white; font-size:1rem; cursor:pointer;">SEND BUG </button>
+                <div style="text-align:center; margin-top:1rem; font-size:0.7rem; color:#ff99aa; background:#ff99aa1a; padding:10px; border-radius:40px;">
+                    ⚠️ Gunakan secara bijak jangan bug masal
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            DIO OFFICIAL · PROJECK APP
+        </div>
+    </div>
+</div>
+
+<!-- MODAL FOTO -->
+<div id="photoModal" class="modal-photo">
+    <div class="close-modal" id="closeModalBtn">&times;</div>
+    <img id="modalImage" class="modal-img" alt="preview">
+</div>
+
+<script>
+    // ==================== ⭐ KONFIGURASI KONTEN ⭐ ====================
+    // GANTI SEMUA LINK DI BAWAH INI SESUAI FILE KAMU
+    
+    // 1. BACKGROUND (ganti url foto background)
+    const BACKGROUND_URL = "https://i.postimg.cc/g0Lp2s6d/IMG-20260415-WA0087.jpg";
+    
+    // 2. DAFTAR LAGU (isi dengan lagu mp3 kamu)
+    const SONGS = [
+        { title: "Tarot", artist: "Hindia", src: "Tarot.mp3" },
+        { title: "Kota ini tanpa kamu", artist: "Hindia", src: "Kota ini tanpa kamu.mp3" },
+        { title: "Mahjong ways", artist: "Sesat", src: "mahjong.mp3" },
+        { title: "Cekini", artist: "Kang dj rimex", src: "Cekini.mp3" }
+    ];
+    
+    // 3. VIDEO MP4 (ganti src video kamu)
+    const VIDEO_SRC = "abime.mp4";
+    
+    // 4. FOTO GALERI (4 buah, ganti url gambar PNG/JPG kamu)
+    const PHOTOS = [
+        { url: "https://i.postimg.cc/0jP0V8g8/IMG-20260417-WA0002.jpg", title: "Admin 1" },
+        { url: "https://i.postimg.cc/NjS8W8hn/IMG-20260417-WA0003.jpg", title: "Admin 2" },
+        { url: "https://i.postimg.cc/XNh4TX1N/IMG-20260417-WA0008.jpg", title: "Admin 3" },
+        { url: "https://i.postimg.cc/PrjTt0HQ/IMG-20260417-WA0006.jpg", title: "Admin 4" }
+    ];
+    
+    // ==================== APPLY KONFIGURASI ====================
+    document.querySelector('.dynamic-bg').style.backgroundImage = `url('${BACKGROUND_URL}')`;
+    document.querySelector('.dynamic-bg').style.backgroundSize = 'cover';
+    document.querySelector('.dynamic-bg').style.backgroundPosition = 'center';
+    
+    // SET VIDEO
+    const videoElement = document.getElementById('mainVideo');
+    videoElement.src = VIDEO_SRC;
+    videoElement.load();
+    
+    // SET FOTO GALERI
+    const photoGrid = document.getElementById('photoGrid');
+    const modalPhoto = document.getElementById('photoModal');
+    const modalImage = document.getElementById('modalImage');
+    const closeModal = document.getElementById('closeModalBtn');
+    
+    function renderPhotos() {
+        photoGrid.innerHTML = '';
+        PHOTOS.forEach(photo => {
+            const card = document.createElement('div');
+            card.className = 'photo-item';
+            card.innerHTML = `
+                <div class="photo-img"><img src="${photo.url}" alt="${photo.title}" loading="lazy"></div>
+                <div class="photo-caption">${photo.title}</div>
+            `;
+            card.onclick = () => {
+                modalImage.src = photo.url;
+                modalPhoto.classList.add('show');
+            };
+            photoGrid.appendChild(card);
+        });
+    }
+    renderPhotos();
+    
+    closeModal.onclick = () => modalPhoto.classList.remove('show');
+    modalPhoto.onclick = (e) => { if(e.target === modalPhoto) modalPhoto.classList.remove('show'); };
+    
+    // ==================== MUSIC PLAYER PREMIUM ====================
+    let currentIndex = 0;
+    let isPlaying = false;
+    const audio = new Audio();
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    const currentTimeSpan = document.getElementById('currentTime');
+    const durationSpan = document.getElementById('durationTime');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const nowTitle = document.getElementById('nowTitle');
+    const nowArtist = document.getElementById('nowArtist');
+    const artworkEmoji = document.getElementById('artworkEmoji');
+    const playlistDiv = document.getElementById('playlistContainer');
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    
+    function formatTime(sec) {
+        if(isNaN(sec)) return "0:00";
+        const mins = Math.floor(sec / 60);
+        const secs = Math.floor(sec % 60);
+        return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+    
+    function updateUI() {
+        const s = SONGS[currentIndex];
+        nowTitle.innerText = s.title;
+        nowArtist.innerText = s.artist;
+        artworkEmoji.innerText = s.title.charAt(0) + "🎵";
+        renderPlaylist();
+    }
+    
+    function playSong(index) {
+        if(index < 0) index = 0;
+        if(index >= SONGS.length) index = 0;
+        currentIndex = index;
+        const s = SONGS[currentIndex];
+        audio.src = s.src;
+        audio.load();
+        audio.play().then(() => {
+            isPlaying = true;
+            playPauseBtn.innerHTML = '⏸';
+        }).catch(e => console.log);
+        updateUI();
+    }
+    
+    function togglePlayPause() {
+        if(isPlaying) {
+            audio.pause();
+            playPauseBtn.innerHTML = '▶';
+        } else {
+            audio.play();
+            playPauseBtn.innerHTML = '⏸';
+        }
+        isPlaying = !isPlaying;
+    }
+    
+    function nextSong() {
+        currentIndex = (currentIndex + 1) % SONGS.length;
+        playSong(currentIndex);
+    }
+    function prevSong() {
+        currentIndex = (currentIndex - 1 + SONGS.length) % SONGS.length;
+        playSong(currentIndex);
+    }
+    
+    audio.addEventListener('timeupdate', () => {
+        if(audio.duration) {
+            progressFill.style.width = (audio.currentTime / audio.duration) * 100 + '%';
+            currentTimeSpan.innerText = formatTime(audio.currentTime);
+            durationSpan.innerText = formatTime(audio.duration);
+        }
+    });
+    audio.addEventListener('ended', () => nextSong());
+    progressBar.addEventListener('click', (e) => {
+        const rect = progressBar.getBoundingClientRect();
+        const percent = (e.clientX - rect.left) / rect.width;
+        audio.currentTime = percent * audio.duration;
+    });
+    volumeSlider.addEventListener('input', (e) => audio.volume = e.target.value);
+    playPauseBtn.onclick = togglePlayPause;
+    prevBtn.onclick = prevSong;
+    nextBtn.onclick = nextSong;
+    
+    function renderPlaylist(filter = "") {
+        const filtered = SONGS.filter(s => s.title.toLowerCase().includes(filter.toLowerCase()) || s.artist.toLowerCase().includes(filter.toLowerCase()));
+        if(filtered.length === 0) {
+            playlistDiv.innerHTML = `<div style="padding:1rem; text-align:center; color:#baa9e6;">🎵 Tidak ditemukan</div>`;
+            return;
+        }
+        playlistDiv.innerHTML = "";
+        filtered.forEach((song, idx) => {
+            const originalIdx = SONGS.findIndex(s => s.title === song.title && s.artist === song.artist);
+            const div = document.createElement('div');
+            div.className = 'track-item';
+            if(currentIndex === originalIdx) div.classList.add('active');
+            div.innerHTML = `<div><div class="track-name">${song.title}</div><div class="track-art">${song.artist}</div></div><div>▶</div>`;
+            div.onclick = () => playSong(originalIdx);
+            playlistDiv.appendChild(div);
+        });
+    }
+    
+    searchBtn.onclick = () => renderPlaylist(searchInput.value);
+    searchInput.onkeyup = (e) => { if(e.key === 'Enter') renderPlaylist(searchInput.value); };
+    
+    // ==================== BUG PANEL ====================
+    function showToast(msg) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerText = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+    document.getElementById('sendBugBtn').onclick = () => {
+        const target = document.getElementById('targetNumber').value;
+        const bug = document.getElementById('bugSelect').value;
+        showToast(`✅ BERHASIL MENGIRIM  BUG  ${bug}`);
+    };
+    
+    // ==================== TAB ====================
+    const tabs = document.querySelectorAll('.tab-btn');
+    const contents = document.querySelectorAll('.tab-content');
+    tabs.forEach(btn => {
+        btn.onclick = () => {
+            const tabId = btn.getAttribute('data-tab');
+            tabs.forEach(b => b.classList.remove('active'));
+            contents.forEach(c => c.classList.remove('active-tab'));
+            btn.classList.add('active');
+            document.getElementById(tabId).classList.add('active-tab');
+        };
+    });
+    
+    // START MUSIC
+    playSong(0);
+    audio.volume = 0.7;
+    volumeSlider.value = 0.7;
+</script>
+</body>
+</html>
